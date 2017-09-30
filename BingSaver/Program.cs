@@ -21,6 +21,12 @@ namespace BingSaver
         {
             try
             {
+
+                if (!ShouldUpdateImage())
+                {
+                    return;
+                }
+
                 if (!Ping(BingUrl))
                 {
                     throw new Exception("No internet connection : ping failed");
@@ -34,6 +40,22 @@ namespace BingSaver
             {
                 ShowError();
             }
+        }
+
+        private const string LastAccessDictionaryName = "LastAccess";
+        private static bool ShouldUpdateImage()
+        {
+            DateTime savedTime = AppSettings.Load<DateTime>(LastAccessDictionaryName);
+            if(savedTime == null || savedTime == DateTime.MinValue)
+            {
+                AppSettings.Save(LastAccessDictionaryName, DateTime.Now);
+                return true;
+            }
+            if(savedTime.Date == DateTime.Now.Date)
+            {
+                return false;
+            }
+            return true;
         }
 
         private static void ShowError()
