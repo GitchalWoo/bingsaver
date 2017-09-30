@@ -1,6 +1,7 @@
 ﻿using Microsoft.Win32;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -13,8 +14,8 @@ namespace BingSaver
     class Program
     {
         private const string PingTestDestination = "8.8.8.8";
-        private const string BingUrl = "http://www.bing.com";
-        private static string BingAPIURL => $"{BingUrl}/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=pl-PL";
+        private const string Category = "bing";  // 'bing': 0,'celebrity': 1,'animal': 2,'nature': 3,'hot': 4
+        private static string BingAPIURL => $"http://az542455.vo.msecnd.net/{Category}/en-us";
         private const Style style = Style.Fit;
 
         static void Main(string[] args)
@@ -27,7 +28,7 @@ namespace BingSaver
                     return;
                 }
 
-                if (!Ping(BingUrl))
+                if (!Ping(PingTestDestination))
                 {
                     throw new Exception("No internet connection : ping failed");
                 }
@@ -69,15 +70,15 @@ namespace BingSaver
         private static bool Ping(string address)
         {
             var pingSender = new Ping();
-            var reply = pingSender.Send(PingTestDestination);
+            var reply = pingSender.Send(address);
             if (reply.Status == IPStatus.Success) return true;
             return false;
         }
 
-        private static string GetSavePicture(RootObject bingJSON)
+        private static string GetSavePicture(List<Wallpaper> bingJSON)
         {
             string tempPath = string.Empty;
-            var imageUrl = $"{BingUrl}{bingJSON.images[0].url}";
+            var imageUrl = bingJSON[0].url;
 
             using (var webClient = new WebClient())
             {
@@ -99,12 +100,12 @@ namespace BingSaver
             }
         }
 
-        private static RootObject GetBingJson(string bingAPIURL)
+        private static List<Wallpaper> GetBingJson(string bingAPIURL)
         {
             using (var webClient = new WebClient())
             {
                 var json = webClient.DownloadString(bingAPIURL);
-                return JsonConvert.DeserializeObject<RootObject>(json);
+                return JsonConvert.DeserializeObject<List<Wallpaper>>(json);
             }
         }
 
