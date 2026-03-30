@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bing Wallpaper
+Comment=Set daily Bing wallpaper on login
+Exec=/bin/bash -c "sleep 5 && $HOME/.local/bin/bing-wallpaper.sh"
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=5
